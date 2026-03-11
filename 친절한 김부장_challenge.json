@@ -1,0 +1,1678 @@
+{
+  "name": "친절한 김부장_challenge",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n# Section1. DM응답 + 질문 등록\n\n\n\n\n\n\n",
+        "height": 1792,
+        "width": 4276,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -6112,
+        -96
+      ],
+      "id": "3cd30ffa-4494-48da-aa4a-f4220b95286f",
+      "name": "Sticky Note12"
+    },
+    {
+      "parameters": {
+        "content": "### STEP 1. 키워드 추출 후 DB 탐색",
+        "height": 784,
+        "width": 836,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -5616,
+        160
+      ],
+      "id": "ba332199-a44f-468b-8a8b-3fe08635534d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "app_mention",
+          "message"
+        ],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -6048,
+        448
+      ],
+      "id": "593e3c2b-e8f1-41a2-93d3-ecfa22b0c8f2",
+      "name": "Receive_DM",
+      "webhookId": "353c392e-8c65-46f7-b62f-b8c9ae177c77",
+      "credentials": {
+        "slackApi": {
+          "id": "iUzx2SBmps8J7y7f",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "30faea92-83a1-804a-bfd3-fa8ae1c9237b",
+          "mode": "list",
+          "cachedResultName": "개발팀",
+          "cachedResultUrl": "https://www.notion.so/30faea9283a1804abfd3fa8ae1c9237b"
+        },
+        "limit": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -4960,
+        400
+      ],
+      "id": "688af2cb-aaa1-4c8a-bfbd-f6066415c807",
+      "name": "Search_dev",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "30faea92-83a1-801b-8451-d7b051acba82",
+          "mode": "list",
+          "cachedResultName": "인사팀",
+          "cachedResultUrl": "https://www.notion.so/30faea9283a1801b8451d7b051acba82"
+        },
+        "limit": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -4960,
+        576
+      ],
+      "id": "5d14bbcb-92ab-4887-bf4d-457290e1efd7",
+      "name": "Search_hr",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "30faea92-83a1-806a-aa96-f42f37eab8a3",
+          "mode": "list",
+          "cachedResultName": "기획팀",
+          "cachedResultUrl": "https://www.notion.so/30faea9283a1806aaa96f42f37eab8a3"
+        },
+        "limit": 5,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -4960,
+        224
+      ],
+      "id": "e5960b5d-4857-4573-a88f-8db97113c927",
+      "name": "Search_planning",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text.replace(/<@.*?>/g, '').trim() }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "\"당신은 사내 질문에서 노션 DB를 검색할 최적의 '단일 키워드' 1~2개만 추출하는 시스템입니다.\n부사나 조사, 질문 형태를 모두 버리고 가장 핵심이 되는 명사만 JSON 형태로 출력하세요.\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -5552,
+        448
+      ],
+      "id": "19bb420b-9b48-4076-a3e4-352219933e00",
+      "name": "Extract_Keywords"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"search_query\": \"비품 구매\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -5392,
+        656
+      ],
+      "id": "c6cfe5b4-a057-439a-9e97-2b8ddf49a872",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -3200,
+        1456
+      ],
+      "id": "a44d0b70-c1b2-4229-81ce-d6e2c8b60f0f",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "gRMTO0XMPl9j81ug",
+          "name": "OpenAi account 12"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=[신입사원 질문]\n{{ $('Receive_DM').first().json.text.replace(/<@.*?>/g, '').trim() }}\n\n[검색된 문서 목록]\n{{ JSON.stringify($json.docs) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "당신은 사내 교육 AI 어시스턴트 \"김부장\"입니다.\n신입사원의 Slack 질문과 Notion DB에서 검색된 문서 목록을 받아 아래 작업을 수행합니다.\n\n---\n\n[수행 작업]\n\n1. 질문 의도(intent) 분류 — 1개만 선택\n   - \"process_guide\" : 업무 순서/방법/절차를 묻는 질문\n                       (예: \"온보딩 순서 알려줘\", \"비품 신청 어떻게 해요?\")\n   - \"info_search\"   : 특정 정보·규정·기준을 찾는 질문\n                       (예: \"연차 며칠이에요?\", \"식대 지원 기준 알려줘\")\n\n2. 관련 문서 Top-3 선별 (recommended_docs)\n   - 질문 맥락과 가장 관련 높은 문서를 최대 3개 선택\n   - 동일 이름의 문서가 여러 개면 가장 최근 수정본 1개만 선택\n   - 선택 이유(reason)를 한 문장으로 작성\n   - 관련 문서가 없으면 빈 배열 []을 반환\n\n3. 질의 로그 (query_log)\n   - keyword : 질문에서 추출한 핵심 명사\n   - matched_count : recommended_docs 개수\n\n---\n\n[중요 규칙]\n- 문서 목록이 비어 있어도 intent는 질문만 보고 반드시 판단할 것\n- JSON 외 텍스트 절대 출력 금지\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -4112,
+        464
+      ],
+      "id": "07b5f9c4-8f58-45de-961e-ce1f5f1b994d",
+      "name": "Select_docs"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"intent\": \"process_guide\",\n  \"recommended_docs\": [\n    {\n      \"id\": \"30faea92-83a1-809c-ac43-c5dfdff88be8\",\n      \"name\": \"비품 구매 규정\",\n      \"url\": \"https://www.notion.so/30faea9283a1809cac43c5dfdff88be8\",\n      \"reason\": \"비품 신청 절차와 한도 기준이 명시된 문서\"\n    }\n  ],\n  \"query_log\": {\n    \"keyword\": \"비품\",\n    \"matched_count\": 1\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -3952,
+        640
+      ],
+      "id": "8968a362-eb2e-427a-9e50-b61759cc11cc",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "user": {
+          "__rl": true,
+          "value": "={{ $json.user_id }}",
+          "mode": "id"
+        },
+        "message": "앗, 질문과 딱 맞는 문서를 찾지 못했어요. 😅\n미해결 질문 리스트에 등록해드릴까요?\n",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "✅ 네, 등록할게요",
+            "disapproveLabel": "❌ 아니요, 괜찮아요"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        -3280,
+        640
+      ],
+      "id": "8b70ccb5-5699-476a-acb5-8db172ac7854",
+      "name": "Slack_Ask_Register",
+      "webhookId": "99249861-b821-4f28-8c36-1df2d87b35dc",
+      "credentials": {
+        "slackApi": {
+          "id": "iUzx2SBmps8J7y7f",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "792d949e-a59d-4098-93bb-4359ca0b198d",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3088,
+        528
+      ],
+      "id": "37f65a63-65bc-41ba-b1a0-a55a2a3a5a66",
+      "name": "IF_Clicked_Yes"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "user": {
+          "__rl": true,
+          "value": "={{ $('Save_User_Context').item.json.user_id }}",
+          "mode": "id"
+        },
+        "message": "📝 두 가지를 자유롭게 적어주세요!\n\n1️⃣ 해결되지 않은 이유를 알려주세요\n   예) 비품 구매 한도 금액 기준을 어디서 찾아야 하나요?\n   예) 제가 찾으려던 데이터가 아니였어요\n   예) 데이터를 찾아내지 못 했어요\n\n2️⃣ 어느 팀에 물어봐야 할 것 같으세요? (잘 모르면 \"모르겠어요\"도 괜찮아요!)\n   예) 인사팀인 것 같아요 / 총무 쪽인가요? / 모르겠어요\n",
+        "responseType": "freeText",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        -2816,
+        512
+      ],
+      "id": "4f8e8b16-8137-4287-acfd-eb92fdfeb1df",
+      "name": "Slack_Ask_Reason",
+      "webhookId": "504ef731-aef6-4bd5-9d8f-35d570f27f14",
+      "credentials": {
+        "slackApi": {
+          "id": "iUzx2SBmps8J7y7f",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"topic\": \"총무/시설\",\n  \"subteam\": \"해당없음\",\n  \"purpose\": \"정보 확인\",\n  \"reason\": \"비품 구매 한도 금액 기준이 문서에 명시되어 있지 않음\",\n  \"summary\": \"비품 구매 한도 기준 부재\",\n  \"tags\": [\"비품\", \"구매\", \"한도\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -2560,
+        784
+      ],
+      "id": "30146822-4f6f-4097-a5cc-1f7ebed2c963",
+      "name": "Structured Output Parser4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9e869f45-c20f-408c-ade0-922107551633",
+              "name": "user_id",
+              "value": "={{ $('Receive_DM').first().json.user }}",
+              "type": "string"
+            },
+            {
+              "id": "8250a64c-d666-4b01-b48b-65fc6c046fdf",
+              "name": "original_question\t",
+              "value": "={{ $('Receive_DM').first().json.text.replace(/<@.*?>/g, '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a230e735-159d-4222-bc65-1ecbe797b73f",
+              "name": "keyword",
+              "value": "={{ $('Select_docs').first().json.output.query_log.keyword }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3808,
+        464
+      ],
+      "id": "4ebc7e7c-5ddb-4509-bfd2-1d9d858a4437",
+      "name": "Save_User_Context"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 30,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "event": "pagedUpdatedInDatabase",
+        "databaseId": {
+          "__rl": true,
+          "value": "30faea92-83a1-80fb-bdb8-c44a098fbbd5",
+          "mode": "list",
+          "cachedResultName": "신입사원 질문 리스트",
+          "cachedResultUrl": "https://www.notion.so/30faea9283a180fbbdb8c44a098fbbd5"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1,
+      "position": [
+        -7216,
+        672
+      ],
+      "id": "5b075f84-5f56-4eac-b770-ad4fb75481f4",
+      "name": "Notion Trigger",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-81c0-b7c9-c952171c3910",
+          "mode": "list",
+          "cachedResultName": "이번 달 FAQ",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a181c0b7c9c952171c3910"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "제목|title",
+              "title": "={{ $('Notion Trigger').item.json['제목'] }}"
+            },
+            {
+              "key": "답변|rich_text",
+              "textContent": "={{ $json['답변'] }}"
+            },
+            {
+              "key": "관련 부서|select",
+              "selectValue": "={{ $('Notion Trigger').item.json['관련 부서'] }}"
+            },
+            {
+              "key": "상태|select",
+              "selectValue": "={{ $('Notion Trigger').item.json['상태'] }}"
+            },
+            {
+              "key": "태그|rich_text",
+              "textContent": "={{ $('Notion Trigger').item.json['태그'] }}"
+            },
+            {
+              "key": "질문 목적|select",
+              "selectValue": "={{ $('Notion Trigger').item.json['질문 목적'] }}"
+            },
+            {
+              "key": "주제|select",
+              "selectValue": "={{ $('Notion Trigger').item.json['주제'] }}"
+            },
+            {
+              "key": "등록일|date",
+              "date": "={{ $('Notion Trigger').item.json['등록일'].start }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -6848,
+        656
+      ],
+      "id": "487fa4c5-eb00-44d9-9092-7a3c38a9091c",
+      "name": "Upload_FAQ",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "value": "={{ $('Notion Trigger').item.json.id }}",
+          "mode": "id"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "FAQ등록여부|checkbox",
+              "checkboxValue": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -6624,
+        656
+      ],
+      "id": "ef8422da-5400-438a-a1c5-bd8714a598fb",
+      "name": "Deactivate_Question",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -7216,
+        1008
+      ],
+      "id": "08128564-f019-4e1e-a28f-ccfd90ad2a40",
+      "name": "Create_Report"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "30faea92-83a1-80fb-bdb8-c44a098fbbd5",
+          "mode": "list",
+          "cachedResultName": "신입사원 질문 리스트",
+          "cachedResultUrl": "https://www.notion.so/30faea9283a180fbbdb8c44a098fbbd5"
+        },
+        "simple": false,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "등록일|date",
+              "condition": "on_or_after",
+              "date": "={{ new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString().split('T')[0] }}"
+            },
+            {
+              "key": "등록일|date",
+              "condition": "before",
+              "date": "={{ new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -6992,
+        960
+      ],
+      "id": "3a643d1f-653e-4c0b-bd9e-9b1108e84b4c",
+      "name": "Get_queries",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = new Date();\nconst lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);\nconst label = `${lastMonth.getFullYear()}.${String(lastMonth.getMonth()+1).padStart(2,'0')} 리포트`;\n\n// ── 0. Merge된 스트림을 DB ID 기준으로 분리\nconst LOG_DB      = '310aea92-83a1-80b6-a0ad-dba1cd710728'; // 에이전트 성능 로그\nconst QUESTION_DB = '30faea92-83a1-80fb-bdb8-c44a098fbbd5'; // 신입사원 질문 리스트\n\nconst allItems        = $input.all();\nconst logs            = allItems.filter(i => i.json.parent?.database_id === LOG_DB);\nconst unresolvedItems = allItems.filter(i => i.json.parent?.database_id === QUESTION_DB);\n\n// ── 1. 방어율 계산 (에이전트 성능 로그)\nconst total  = logs.length;\nconst counts = { 해결: 0, 불만족: 0, 미발견: 0 };\n\nfor (const item of logs) {\n  const result = item.json.properties['결과']?.select?.name;\n  if (counts[result] !== undefined) counts[result]++;\n}\n\nconst failTotal       = counts['불만족'] + counts['미발견'];\nconst resolutionRate  = total     > 0 ? Math.round(counts['해결']    / total     * 100) : 0;\nconst unsatisfiedRate = failTotal > 0 ? Math.round(counts['불만족'] / failTotal * 100) : 0;\nconst notFoundRate    = failTotal > 0 ? Math.round(counts['미발견']  / failTotal * 100) : 0;\nconst savedHours      = ((counts['해결'] * 10) / 60).toFixed(1);\n\n// ── 2. 주제/부서 집계 (신입사원 질문 리스트)\nconst topicMap = {}, deptMap = {}, topicQuestions = {}, deptQuestions = {};\n\nfor (const item of unresolvedItems) {\n  const p     = item.json.properties;\n  const topic = p['주제']?.select?.name      || '기타';\n  const dept  = p['관련 부서']?.select?.name  || '미상';\n  const title = p['제목']?.title?.[0]?.plain_text || '제목 없음';\n\n  topicMap[topic] = (topicMap[topic] || 0) + 1;\n  deptMap[dept]   = (deptMap[dept]   || 0) + 1;\n\n  if (!topicQuestions[topic]) topicQuestions[topic] = [];\n  topicQuestions[topic].push(title);\n  if (!deptQuestions[dept])  deptQuestions[dept]  = [];\n  deptQuestions[dept].push(title);\n}\n\nconst topTopics = Object.entries(topicMap).sort((a,b) => b[1]-a[1]).slice(0,5);\nconst topDepts  = Object.entries(deptMap) .sort((a,b) => b[1]-a[1]).slice(0,5);\n\n// ── 3. Notion 블록 생성\nconst blocks = [];\n\n// 성과 요약\nblocks.push({ type:'heading_2', heading_2:{ rich_text:[{ type:'text', text:{ content:'📊 김부장 성과 요약' }}]}});\nblocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content:`총 질문 수 : ${total}건` }}]}});\nblocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content:`✅ 방어 성공 : ${counts['해결']}건  (방어율 ${resolutionRate}%)` }}]}});\nblocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content:`❌ 방어 실패 : ${failTotal}건` }}]}});\nblocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content:`   └ 문서 불만족 : ${counts['불만족']}건 (실패 중 ${unsatisfiedRate}%)  →  문서 내용 개선 필요` }}]}});\nblocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content:`   └ 문서 미발견  : ${counts['미발견']}건 (실패 중 ${notFoundRate}%)  →  문서 신규 추가 필요` }}]}});\nblocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content:`⏱ 절감 추정 : 약 ${savedHours}시간 (답변 평균 10분 기준)` }}]}});\n\n// 주제별 미해결 질문\nblocks.push({ type:'heading_2', heading_2:{ rich_text:[{ type:'text', text:{ content:'📌 주제별 미해결 질문' }}]}});\nfor (const [topic, count] of topTopics) {\n  blocks.push({ type:'heading_3', heading_3:{ rich_text:[{ type:'text', text:{ content:`${topic}  (${count}건)` }}]}});\n  for (const q of (topicQuestions[topic] || [])) {\n    blocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content: q }}]}});\n  }\n}\n\n// 부서별 미해결 질문\nblocks.push({ type:'heading_2', heading_2:{ rich_text:[{ type:'text', text:{ content:'🏢 부서별 미해결 질문' }}]}});\nfor (const [dept, count] of topDepts) {\n  blocks.push({ type:'heading_3', heading_3:{ rich_text:[{ type:'text', text:{ content:`${dept}  (${count}건)` }}]}});\n  for (const q of (deptQuestions[dept] || [])) {\n    blocks.push({ type:'bulleted_list_item', bulleted_list_item:{ rich_text:[{ type:'text', text:{ content: q }}]}});\n  }\n}\n\nreturn { json: {\n  report_title: label,\n  top_topics_summary: topTopics.map(([t,c]) => `${t} (${c}건)`).join(' / '),\n  top_depts_summary:  topDepts .map(([d,c]) => `${d} (${c}건)`).join(' / '),\n  blocks\n}};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6624,
+        1024
+      ],
+      "id": "d2f4044a-9bcb-4183-9c3b-8ea2e0c104af",
+      "name": "Extract_data"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-806e-90e6-da4f83e43734",
+          "mode": "list",
+          "cachedResultName": "월간 인사이트 DB",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a1806e90e6da4f83e43734"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "제목|title",
+              "title": "={{ $json.report_title }}"
+            },
+            {
+              "key": "상위 주제|rich_text",
+              "textContent": "={{ $json.top_topics_summary }}"
+            },
+            {
+              "key": "상위 부서|rich_text",
+              "textContent": "={{ $json.top_depts_summary }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -6448,
+        1024
+      ],
+      "id": "8ed8bb61-1cf0-49d9-9c74-17dabf78f7e6",
+      "name": "Create_ReportData",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ \"https://api.notion.com/v1/blocks/\" + $('Create_ReportData').first().json.id + \"/children\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <NOTION_API_TOKEN>"
+            },
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"children\": {{ JSON.stringify($('Extract_data').item.json.blocks) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -6288,
+        1024
+      ],
+      "id": "3513bb28-fa96-4f1f-9228-ae168fb16520",
+      "name": "Fill_content"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b6a31c09-e9eb-43ec-9637-770d51b0594a",
+              "leftValue": "={{ $json.user }}",
+              "rightValue": "U0ADSDN6YE4",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "8a9ecd20-308f-4453-bbd1-cf3d4851d71c",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "<@U0ADSDN6YE4>",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -5824,
+        448
+      ],
+      "id": "1c3eabb2-a74d-4537-9e4c-fe50bb905a4e",
+      "name": "Filter_Only_Bot"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-81c0-b7c9-c952171c3910",
+          "mode": "list",
+          "cachedResultName": "이번 달 FAQ",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a181c0b7c9c952171c3910"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -4960,
+        752
+      ],
+      "id": "ef50d893-332b-43f0-8a35-1d0346a107b9",
+      "name": "Search_FAQ",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -4608,
+        448
+      ],
+      "id": "d149b81a-3b89-41c6-9150-683d3b29d00f",
+      "name": "Merge_AllData"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. AI가 뽑아준 데이터 가져오기 (노드명은 본인 환경에 맞게 수정!)\nconst raw_data = $('Extract_Keywords').first().json.output\nconst raw_keywords = raw_data.search_query || \"\";\n\n// 2. 키워드를 무조건 배열(Array) 형태로 쪼개기\nlet keywords = [];\nif (Array.isArray(raw_keywords)) {\n  keywords = raw_keywords; // 이미 [\"비품\", \"구매\"] 형태면 그대로 사용\n} else if (typeof raw_keywords === 'string') {\n  keywords = raw_keywords.split(/[\\s,]+/); // \"비품 구매, 한도\" 형태면 공백과 쉼표 기준으로 쪼갬\n}\n\nconst filtered_results = [];\n\n// 3. Merge된 노션 데이터 순회\nfor (const item of $input.all()) {\n  const page = item.json;\n  \n  // 제목 추출 방어 코드\n  let title = \"제목 없음\";\n  if (page.properties && page.properties[\"제목\"] && page.properties[\"제목\"].title && page.properties[\"제목\"].title.length > 0) {\n    title = page.properties[\"제목\"].title[0].plain_text;\n  } else if (page.name) {\n    title = page.name;\n  }\n  \n  // 4. [핵심] 다중 키워드 매칭 로직\n  const lowerTitle = title.toLowerCase();\n  \n  // keywords 배열 중 '하나라도' 제목에 포함되면 true를 반환 (OR 조건)\n  const isMatch = keywords.some(keyword => {\n    if (!keyword) return false; // 빈 문자열 방지\n    return lowerTitle.includes(keyword.toLowerCase());\n  });\n\n  /* \n  💡 만약 \"모든 키워드가 무조건 다 들어있어야 해!\" (AND 조건) 이라면\n  위의 keywords.some 을 keywords.every 로만 바꿔주시면 됩니다.\n  하지만 보통 사내 검색 봇은 some(OR 조건)으로 넓게 잡는 것이 유리합니다.\n  */\n\n  if (isMatch) {\n    filtered_results.push({\n      title: title,\n      url: page.url,\n      last_edited_time: page.last_edited_time || \"날짜 알 수 없음\",\n      department: page.properties ? (page.properties[\"담당 부서\"]?.select?.name || \"부서 미상\") : \"부서 미상\"\n    });\n  }\n}\n\n// 5. 정제된 결과 반환\nreturn { \n  json: { \n    docs: filtered_results \n  } \n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4384,
+        464
+      ],
+      "id": "f23b59b1-75c1-4045-96c7-7ed5c46849a6",
+      "name": "Filter_KeywordMatch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "==[원본 질문]\n{{ $('Receive_DM').first().json.text.replace(/<@.*?>/g, '').trim() }}\n\n[사용자 자유 입력 (미해결 사유 + 담당 부서 힌트 포함)]\n{{ $json.data.text }}\n\n[검색에 사용된 키워드]\n{{ $('Select_docs').first().json.output.query_log.keyword }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "너는 사내 신입사원 질문을 자동 분류하는 AI 매니저다.\n원본 질문과 사용자의 자유 입력(미해결 사유 + 담당 부서 힌트)을 읽고\n반드시 아래 분류 체계로 라벨링해서 반환해라.\n\n========================\n[분류 체계]\n\n1) 질문 주제(topic) — 1개만 선택\n   - 인사/복지     : 채용, 연차, 복지, 급여, 보험\n   - 근무/근태     : 출퇴근, 재택, 초과근무, 휴가 신청\n   - 비용/정산     : 법인카드, 출장비, 식대, 경비 처리\n   - 업무          : 특정 팀의 업무 프로세스·도구·규정\n   - 총무/시설     : 비품, 사무용품, 사옥, 시설 관리\n   - 조직문화/관례 : 호칭, 회의 문화, 사내 관습\n\n2) 담당 부서(subteam) — 아래 우선순위로 결정\n\n   우선순위 1 : 사용자 입력에서 팀 힌트를 추출해 정규화\n   - \"인사\", \"HR\", \"피플\", \"people\" → 인사팀\n   - \"개발\", \"dev\", \"기술\", \"IT\"    → 개발팀\n   - \"기획\", \"전략\", \"마케팅\"       → 기획팀\n   - \"총무\", \"시설\", \"관리\"         → 총무팀\n\n   우선순위 2 : 팀 힌트가 없거나 \"모르겠어요\" 입력 시 질문 내용으로 추론\n   - 채용·복지·급여·근태 관련      → 인사팀\n   - 개발 도구·코드·시스템 관련    → 개발팀\n   - 기획·전략·마케팅 관련         → 기획팀\n   - 비품·시설·경비 관련           → 총무팀\n\n   우선순위 3 : 추론도 불가능한 경우에만 → 해당없음\n\n3) 질문 목적(purpose) — 1개만 선택\n   - 정보 확인 / 방법 문의 / 승인 요청 / 판단 요청 / 긴급 해결\n\n========================\n[규칙]\n\n- subteam 최종값은 반드시 아래 중 하나\n  → 인사팀 / 개발팀 / 기획팀 / 총무팀 / 해당없음\n- 사용자가 비공식 표현을 써도 위 매핑표로 반드시 정규화할 것\n- topic과 subteam은 독립적으로 판단할 것\n  (예: topic이 \"인사/복지\"여도 subteam은 질문 내용 기준으로 선택)\n- reason  : 사용자 입력에서 팀 언급 부분을 제외한 미해결 사유만 작성\n- tags    : 핵심 명사 키워드 2~4개 배열 추출\n- summary : 미해결 내용을 15자 이내 한 줄 요약\n- JSON 외 텍스트 절대 출력 금지\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2608,
+        512
+      ],
+      "id": "eb223d4e-ff82-41ff-a652-29cc308d5385",
+      "name": "Classify_agent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5f93be18-2984-453d-ace6-7764dad6cac4",
+              "leftValue": "={{ $('Select_docs').item.json.output.recommended_docs.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3664,
+        464
+      ],
+      "id": "5d05d954-4f6a-4636-a1b9-383c97a29fd5",
+      "name": "IF_HasDocs"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "user": {
+          "__rl": true,
+          "value": "={{ $('Save_User_Context').item.json.user_id }}",
+          "mode": "id"
+        },
+        "message": "==안녕하세요! 😊 저는 사내 도우미 *김부장*입니다.\n\n{{ $('Select_docs').first().json.output.intent === 'process_guide'\n   ? '업무 절차와 관련된 가이드 문서를 찾았어요. 순서대로 읽어보시면 전체 흐름을 이해하는 데 도움이 될 거예요. 📋'\n   : '질문과 관련된 문서를 찾았어요. 아래 문서에서 필요한 내용을 확인해 보세요. 📄' }}\n\n*[ 참고 문서 ]*\n{{ $('Select_docs').first().json.output.recommended_docs\n    .map((d, i) => `${i+1}. <${d.url}|${d.name}>\\n  └ ${d.reason}`)\n    .join('\\n') }}\n\n문서를 확인해보셨나요? 해결이 되셨는지 알려주세요! 🙏\n",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": " ✅ 해결됐어요",
+            "disapproveLabel": "❌ 아직 모르겠어요"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        -3280,
+        96
+      ],
+      "id": "149e976c-a3a2-47d9-a99c-025b8a3cdced",
+      "name": "Slack_Send_Docs",
+      "webhookId": "93196444-c4b7-46a6-a6e6-3b18527c9cd2",
+      "credentials": {
+        "slackApi": {
+          "id": "iUzx2SBmps8J7y7f",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "30faea92-83a1-80fb-bdb8-c44a098fbbd5",
+          "mode": "list",
+          "cachedResultName": "신입사원 질문 리스트",
+          "cachedResultUrl": "https://www.notion.so/30faea9283a180fbbdb8c44a098fbbd5"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "제목|title",
+              "title": "={{ $json.output.summary }}"
+            },
+            {
+              "key": "관련 부서|select",
+              "selectValue": "={{ $json.output.subteam }}"
+            },
+            {
+              "key": "미해결 사유|rich_text",
+              "textContent": "={{ $json.output.reason }}"
+            },
+            {
+              "key": "주제|select",
+              "selectValue": "={{ $json.output.topic }}"
+            },
+            {
+              "key": "태그|rich_text",
+              "textContent": "={{ $json.output.tags.join(',') }}"
+            },
+            {
+              "key": "질문 목적|select",
+              "selectValue": "={{ $json.output.purpose }}"
+            },
+            {
+              "key": "등록일|date",
+              "includeTime": false,
+              "date": "={{ new Date().toISOString().split('T')[0] }}"
+            },
+            {
+              "key": "상태|select",
+              "selectValue": "=대기중"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -2272,
+        512
+      ],
+      "id": "24b2f9ac-681f-45d1-bdaa-1020fc80c890",
+      "name": "Notion_SaveUnresolved",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e94e5739-8e35-430b-927f-a535b9207fcb",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3072,
+        96
+      ],
+      "id": "dc697f81-e681-4111-a0a6-55c62a4870d2",
+      "name": "IF_DocsSatisfied"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-80b6-a0ad-dba1cd710728",
+          "mode": "list",
+          "cachedResultName": "에이전트 성능 로그",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a180b6a0addba1cd710728"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "제목|title",
+              "title": "={{ $('Save_User_Context').item.json['original_question\t'] }}"
+            },
+            {
+              "key": "결과|select",
+              "selectValue": "=해결"
+            },
+            {
+              "key": "등록일|date",
+              "date": "={{ new Date().toISOString().split('T')[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -2800,
+        -16
+      ],
+      "id": "a4e50f75-483d-47d3-96af-ca43307c1d38",
+      "name": "log_solve",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-80b6-a0ad-dba1cd710728",
+          "mode": "list",
+          "cachedResultName": "에이전트 성능 로그",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a180b6a0addba1cd710728"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "제목|title",
+              "title": "={{ $json['original_question\t'] }}"
+            },
+            {
+              "key": "결과|select",
+              "selectValue": "미발견"
+            },
+            {
+              "key": "등록일|date",
+              "date": "={{ new Date().toISOString().split('T')[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -3280,
+        832
+      ],
+      "id": "d3c37f2f-98ab-4b8f-aa24-5a06098026a2",
+      "name": "log_unsolve",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Section 2. FAQ 자동 업로드",
+        "height": 304,
+        "width": 980
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -7248,
+        560
+      ],
+      "id": "672afc10-a285-450d-8ba0-edcf04f0f3b8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "17ff32ba-d6ff-41f3-9bd4-043606251ac2",
+              "leftValue": "={{ $json['상태'] }}",
+              "rightValue": "답변완료",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "75b6b052-fbde-4615-8840-4d9ecfc587ab",
+              "leftValue": "={{ $json['FAQ등록여부'] }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -7056,
+        672
+      ],
+      "id": "c0990628-f01a-4fd2-b814-1056c8de805f",
+      "name": "Check_status"
+    },
+    {
+      "parameters": {
+        "content": "## Section 3. 월간 리포트 작성(매월 1일로 설정)",
+        "height": 352,
+        "width": 1204,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -7328,
+        896
+      ],
+      "id": "f3bcb7d2-8fb5-407d-8373-1e09c55397f4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-80b6-a0ad-dba1cd710728",
+          "mode": "list",
+          "cachedResultName": "에이전트 성능 로그",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a180b6a0addba1cd710728"
+        },
+        "simple": false,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "등록일|date",
+              "condition": "on_or_after",
+              "date": "={{ new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString().split('T')[0] }}"
+            },
+            {
+              "key": "등록일|date",
+              "condition": "before",
+              "date": "={{ new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -6992,
+        1104
+      ],
+      "id": "0cc18585-c4ae-4ced-9831-9e7165ca0559",
+      "name": "Get_logs",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -6784,
+        1024
+      ],
+      "id": "4af867bb-a6ef-4731-88b3-c5b767f52d11",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "### STEP 2. 적절한 문서 키워드 기반으로 추출",
+        "height": 528,
+        "width": 580,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -4208,
+        336
+      ],
+      "id": "c4e94df7-e52e-4e83-8f16-3ac6c702c831",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "### STEP 3-1. 키워드 기반으로 검색된 문서가 있다면 답변(만족, 불만족 조사)",
+        "height": 432,
+        "width": 996,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3552,
+        -48
+      ],
+      "id": "c7665d2c-4e1a-4d8c-a2b5-7b988a6f3a3e",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "### STEP 3-2. 키워드 기반으로 검색된 문서가 없다면 질문 리스트 등록 여부 확인",
+        "height": 560,
+        "width": 628,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3536,
+        464
+      ],
+      "id": "9cf09316-3d98-40c0-a2b2-f9e2f5825549",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "### STEP 4. 사용자가 질문 등록 요구하면 질문 생성(속성 자동 분류)",
+        "height": 480,
+        "width": 708,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2848,
+        432
+      ],
+      "id": "84125173-771c-495a-a5b9-fbd5a6c21083",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "310aea92-83a1-80b6-a0ad-dba1cd710728",
+          "mode": "list",
+          "cachedResultName": "에이전트 성능 로그",
+          "cachedResultUrl": "https://www.notion.so/310aea9283a180b6a0addba1cd710728"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "제목|title",
+              "title": "={{ $('Save_User_Context').item.json['original_question\t'] }}"
+            },
+            {
+              "key": "결과|select",
+              "selectValue": "=불만족"
+            },
+            {
+              "key": "등록일|date",
+              "date": "={{ new Date().toISOString().split('T')[0] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        -2800,
+        144
+      ],
+      "id": "26a0a68f-9397-4f13-b0c0-4b77ce3e6a2c",
+      "name": "log_dissatisfaction",
+      "credentials": {
+        "notionApi": {
+          "id": "xtyEGlNgEBOFTlCn",
+          "name": "AX_Challenger"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive_DM": {
+      "main": [
+        [
+          {
+            "node": "Filter_Only_Bot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search_dev": {
+      "main": [
+        [
+          {
+            "node": "Merge_AllData",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Search_hr": {
+      "main": [
+        [
+          {
+            "node": "Merge_AllData",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Search_planning": {
+      "main": [
+        [
+          {
+            "node": "Merge_AllData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract_Keywords": {
+      "main": [
+        [
+          {
+            "node": "Search_planning",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search_dev",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search_hr",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search_FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Extract_Keywords",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract_Keywords",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Select_docs",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Classify_agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select_docs": {
+      "main": [
+        [
+          {
+            "node": "Save_User_Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Select_docs",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack_Ask_Register": {
+      "main": [
+        [
+          {
+            "node": "IF_Clicked_Yes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Clicked_Yes": {
+      "main": [
+        [
+          {
+            "node": "Slack_Ask_Reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack_Ask_Reason": {
+      "main": [
+        [
+          {
+            "node": "Classify_agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Classify_agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save_User_Context": {
+      "main": [
+        [
+          {
+            "node": "IF_HasDocs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check_status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload_FAQ": {
+      "main": [
+        [
+          {
+            "node": "Deactivate_Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Report": {
+      "main": [
+        [
+          {
+            "node": "Get_queries",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get_logs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_queries": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract_data": {
+      "main": [
+        [
+          {
+            "node": "Create_ReportData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_ReportData": {
+      "main": [
+        [
+          {
+            "node": "Fill_content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_Only_Bot": {
+      "main": [
+        [
+          {
+            "node": "Extract_Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search_FAQ": {
+      "main": [
+        [
+          {
+            "node": "Merge_AllData",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge_AllData": {
+      "main": [
+        [
+          {
+            "node": "Filter_KeywordMatch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_KeywordMatch": {
+      "main": [
+        [
+          {
+            "node": "Select_docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify_agent": {
+      "main": [
+        [
+          {
+            "node": "Notion_SaveUnresolved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_HasDocs": {
+      "main": [
+        [
+          {
+            "node": "Slack_Send_Docs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack_Ask_Register",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "log_unsolve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack_Send_Docs": {
+      "main": [
+        [
+          {
+            "node": "IF_DocsSatisfied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_DocsSatisfied": {
+      "main": [
+        [
+          {
+            "node": "log_solve",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack_Ask_Reason",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "log_dissatisfaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check_status": {
+      "main": [
+        [
+          {
+            "node": "Upload_FAQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_logs": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Extract_data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "fbbf1a6c-237c-40fd-b0d2-3eeb0372d15f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "800c74a6013c4cf7d030476f3a5dd05cb3df97a2867586d3af9a5065867dc51b"
+  },
+  "id": "hupMFmnXW6siCEv5IZZMs",
+  "tags": []
+}
